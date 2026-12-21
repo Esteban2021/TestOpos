@@ -74,6 +74,25 @@
       parrafos(c.despues || []) + "</div></details>";
   }
 
+  // Enlace al Modo IA de Google con la pregunta, las opciones y la respuesta correcta
+  function urlGoogleIA(q, elegida) {
+    const limpia = (t) => t.replace(/<<<|>>>/g, "").replace(/\s+/g, " ").trim();
+    const cortar = (t, n) => (t.length > n ? t.slice(0, n - 1) + "…" : t);
+    const buena = LETRAS.indexOf(q.correcta);
+    let url = "";
+    [[1200, 400], [800, 200], [500, 120], [300, 80]].some(([nE, nO]) => {
+      const texto =
+        "Explícame por qué la respuesta correcta es la " + q.correcta + ") en esta pregunta de test de oposiciones " +
+        "de Técnico Auxiliar de Informática de la Administración del Estado (España), y por qué las otras opciones son incorrectas.\n\n" +
+        "Pregunta: " + cortar(limpia(q.enunciado), nE) + "\nOpciones:\n" +
+        q.opciones.map((o, k) => LETRAS[k] + ") " + cortar(limpia(o), nO)).join("\n") + "\n" +
+        "Respuesta correcta: " + q.correcta + ")" + (elegida >= 0 ? ". Yo elegí la " + LETRAS[elegida] + ")." : "");
+      url = "https://www.google.com/search?udm=50&q=" + encodeURIComponent(texto);
+      return url.length <= 1900;
+    });
+    return url;
+  }
+
   // ---------- Estado ----------
   let S = null; // { cola, i, resp, contestada, config }
   let ultimaConfig = { orden: "original", reservas: false };
@@ -241,7 +260,8 @@
 
     document.getElementById("feedback").innerHTML = ok
       ? '<div class="veredicto ok">' + tick.replace('class="m"', "") + "Correcto</div>"
-      : '<div class="veredicto bad">' + cruz.replace('class="m"', "") + "Incorrecto. La respuesta correcta es la " + LETRAS[buena].toUpperCase() + ".</div>";
+      : '<div class="veredicto bad">' + cruz.replace('class="m"', "") + "Incorrecto. La respuesta correcta es la " + LETRAS[buena].toUpperCase() + ".</div>" +
+        '<p><a class="btn sec" target="_blank" rel="noopener noreferrer" href="' + esc(urlGoogleIA(q, k)) + '">Pedir a Google que me lo explique</a></p>';
 
     const sig = document.getElementById("sig");
     sig.textContent = S.i + 1 < S.cola.length ? "Siguiente pregunta" : "Ver resultado";
@@ -275,7 +295,8 @@
           '<div class="fallo"><p class="muted" style="font-size:.85rem">' + esc(r.q.id) + " · " + esc(r.q.ref) + "</p>" +
           "<p><b>" + esc(r.q.enunciado.replace(/<<<|>>>/g, "").replace(/\s+/g, " ").trim().slice(0, 220)) + (r.q.enunciado.length > 220 ? "…" : "") + "</b></p>" +
           '<p class="no">Tu respuesta: ' + LETRAS[r.elegida].toUpperCase() + ") " + esc(r.q.opciones[r.elegida].replace(/\s+/g, " ")) + "</p>" +
-          '<p class="si">Correcta: ' + r.q.correcta.toUpperCase() + ") " + esc(r.q.opciones[LETRAS.indexOf(r.q.correcta)].replace(/\s+/g, " ")) + "</p></div>").join("") + "</section>"
+          '<p class="si">Correcta: ' + r.q.correcta.toUpperCase() + ") " + esc(r.q.opciones[LETRAS.indexOf(r.q.correcta)].replace(/\s+/g, " ")) + "</p>" +
+          '<p><a class="btn sec" target="_blank" rel="noopener noreferrer" href="' + esc(urlGoogleIA(r.q, r.elegida)) + '">Pedir a Google que me lo explique</a></p></div>').join("") + "</section>"
         : '<p class="muted">Sin fallos. Buen trabajo.</p>');
 
     const rep = document.getElementById("repetir");

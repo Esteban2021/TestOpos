@@ -30,6 +30,7 @@ button{cursor:pointer}
 /* botones */
 .btn{border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);
   padding:.6rem 1.1rem;border-radius:.4rem;font-weight:700}
+a.btn{display:inline-block;text-decoration:none}
 .btn.sec{background:transparent;color:var(--accent)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
